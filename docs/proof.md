@@ -1,6 +1,6 @@
 # Proof
 
-Written by `node scripts/prove.mjs` on 2026-12-27, with Node.js 24.18.1 on darwin. The numbers come from real runs against the two demo apps in [demo/](../demo). The apps, users and data are made up.
+Written by `node scripts/prove.mjs` on 2026-12-28, with Node.js 24.18.1 on darwin. The numbers come from real runs against the two demo apps in [demo/](../demo). The apps, users and data are made up.
 
 The same person wrote the demo apps and the rules, so these results show that the tool works as planned. They do not show how much it finds in your app. See "Real projects" below for that.
 
@@ -87,7 +87,7 @@ ok       note: Visitor without an account tried to change a record of Test user 
 PROBLEM  note: Test user A tried to delete a record of Test user B. Status 200. The record was really deleted.
 PROBLEM  note: Visitor without an account tried to delete a record of Test user B. Status 200. The record was really deleted.
 
-Test accounts left in the app: vibeproof-a-517dd9ab@example.test, vibeproof-b-517dd9ab@example.test
+Test accounts left in the app: vibeproof-a-cc7f55f2@example.test, vibeproof-b-cc7f55f2@example.test
 Only the records and actions in the plan were tested.
 ```
 
@@ -112,7 +112,7 @@ ok       note: Visitor without an account tried to change a record of Test user 
 ok       note: Test user A tried to delete a record of Test user B. Status 404. The record is unchanged.
 ok       note: Visitor without an account tried to delete a record of Test user B. Status 401. The record is unchanged.
 
-Test accounts left in the app: vibeproof-a-e568c3de@example.test, vibeproof-b-e568c3de@example.test
+Test accounts left in the app: vibeproof-a-7f053004@example.test, vibeproof-b-7f053004@example.test
 Only the records and actions in the plan were tested.
 ```
 
@@ -128,9 +128,9 @@ It returns every note of every user, and asks the database once more for each no
 Load test on http://localhost: /api/notes
 
     Users    Requests  Per second   Median ms    Slow ms*      Failed     Refused     Size KB
-        1          75          19        54.4        63.7           0           0        91.0
-        5          87          21       196.5       414.3           0           0        91.0
-       20         105          20       499.8      4888.4           0           0        91.0
+        1          76          19        48.7        72.5           0           0        91.0
+        5          94          22       182.1       376.5           0           0        91.0
+       20         117          24       438.3      4123.3           0           0        91.0
 
 * 1 in 20 requests was slower than this.
 PROBLEM: with more users, some people wait longer than 1 second.
@@ -145,9 +145,9 @@ It returns 20 notes of the signed-in user, with one database request.
 Load test on http://localhost: /api/notes
 
     Users    Requests  Per second   Median ms    Slow ms*      Failed     Refused     Size KB
-        1        1224         306         1.2         2.7           0           0         0.8
-        5        1174         292         1.3         4.1           0           0         0.8
-       20        1200         299         2.4        10.3           0           0         0.8
+        1        1187         297         0.9         1.2           0           0         0.8
+        5        1180         294         1.2         1.9           0           0         0.8
+       20        1200         298         2.6         4.4           0           0         0.8
 
 * 1 in 20 requests was slower than this.
 The app kept up at this load.
@@ -189,3 +189,14 @@ What the author saw in the code:
 - **Does not fit:** "nothing reports errors to you" for an app that runs only on its user's own computer.
 
 The rules were changed after looking at these projects, so they are no longer a fair test. New projects will show new false alarms. It is also not known what the script missed here.
+
+## A full review from a GitHub link
+
+An AI assistant that had not seen this project got only the `launch-review` skill and one sentence: "Is this ready to launch?", with the link to [kickstorm](https://github.com/mohitkale/kickstorm), a browser football game by the same owner. It followed every step, from the temporary copy to the report, and deleted the copy.
+
+- **Verdict:** READY, with two problems worth fixing and two small ones. The author checked the two main ones in the code.
+- **Found only by reading:** the game stays on its loading screen when the browser blocks site data, and it shows no message when the device cannot draw 3D.
+- **Script findings:** one was wrong (fixed text put into the page) and one was right but too strong for a game (blocked zoom).
+- **Changed afterwards:** levels can now be corrected, added findings must name a real line, the copy is deleted before the answer, and a project without a database gets no question about backups.
+
+This is one review of one small project, in Claude. It does not show how good reviews are in general.

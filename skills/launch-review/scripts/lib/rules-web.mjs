@@ -52,7 +52,7 @@ export function web(project, add) {
       });
       if (m[1] === "meta" && has(/viewport/) && has(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/)) put(m.index, {
         rule: "zoom-blocked", title: "The page stops people from zooming in", risk: "People with low vision cannot make the text bigger.",
-        fix: "Remove `maximum-scale` and `user-scalable` from the viewport setting.", verify: "Zoom in on a phone. The text gets bigger."
+        fix: "Remove `maximum-scale` and `user-scalable` from the viewport setting. `touch-action` in the styles and code that stops touch gestures can block zoom too. A game can keep the block on the play area.", verify: "Zoom in on a phone. The text gets bigger."
       });
     }
   }

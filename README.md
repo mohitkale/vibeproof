@@ -92,8 +92,8 @@ The same page in both demo apps, with 20 users at once:
 
 | | Requests per second | 1 in 20 people waits longer than |
 | --- | ---: | ---: |
-| Broken demo: returns every note, one database request for each | 20 | 4,888 ms |
-| Sound demo: returns 20 notes with one request | 299 (the test's own limit is 300) | 10 ms |
+| Broken demo: returns every note, one database request for each | 24 | 4,123 ms |
+| Sound demo: returns 20 notes with one request | 298 (the test's own limit is 300) | 4 ms |
 
 ### `seo-readiness`: can Google and AI search read your site?
 
@@ -123,7 +123,8 @@ Everything below was really run. See [docs/proof.md](docs/proof.md) for the full
 - **A sound demo app.** The script reported nothing.
 - **Real projects.** On five public projects that were not made for this test, the first version raised false alarms, two of them blockers. They are now fixed, and each has a test. [docs/proof.md](docs/proof.md#real-projects) lists them, and what is left.
 - **Claude Code** loads the plugin and lists all five skills.
-- **Not tested:** a full review by an assistant from start to end, `npx skills add`, Codex and Cursor.
+- **A full review from a GitHub link.** An assistant with only the skill reviewed a public browser game, and found two start-up problems that the script missed. [docs/proof.md](docs/proof.md#a-full-review-from-a-github-link) has the details.
+- **Not tested:** `npx skills add`, Codex and Cursor.
 
 I wrote both the demo apps and the rules, so expect lower numbers on your project. Please report false alarms, without private code.
 

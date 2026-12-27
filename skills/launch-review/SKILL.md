@@ -21,14 +21,14 @@ The user may be new to coding. Use short, plain sentences, and explain a technic
 
 ## 1. Get the project
 
-Run all commands from this skill's folder.
+`<skill>` below is the full path of this skill's folder. Always use full paths, so that you do not review the skill itself or write into the project.
 
-- **Nothing named:** review the project that is open.
+- **Nothing named:** review the project that is open. Use its full path.
 - **A folder:** review that folder.
 - **A GitHub link:** tell the user that you will make a temporary copy, and that you will delete it after the review. Then run:
 
   ```bash
-  node scripts/fetch-repo.mjs get https://github.com/owner/repo
+  node <skill>/scripts/fetch-repo.mjs get https://github.com/owner/repo
   ```
 
   It prints the folder to review. It works for public repositories, without the user's git sign-in. Do not use `git clone` yourself.
@@ -36,7 +36,7 @@ Run all commands from this skill's folder.
 ## 2. Run the script
 
 ```bash
-node scripts/review.mjs <folder>
+node <skill>/scripts/review.mjs <folder>
 ```
 
 It only reads files. It prints findings, a table of areas, the addresses (endpoints) of the app, and what it did not check.
@@ -60,11 +60,14 @@ Save your decisions in a file outside the project, in a temporary folder:
 ```json
 {
   "confirm": ["no-owner-check@app/api/orders/[id]/route.ts:12"],
+  "change": [{ "id": "zoom-blocked@index.html:5", "severity": "small", "reason": "Only the play area of a game blocks zoom." }],
   "dismiss": [{ "id": "page-injection@src/icon.tsx:8", "reason": "The icon text is fixed in the code." }],
   "add": [{ "area": "access", "severity": "serious", "file": "lib/auth.ts", "line": 20, "title": "Sign-ins never end", "risk": "A stolen sign-in works forever.", "fix": "End it after 7 days.", "verify": "A sign-in from last week asks for the password." }],
   "answers": [{ "question": "When did you last restore a backup?", "answer": "Never" }]
 }
 ```
+
+Decide every finding of the script: `confirm` it, `change` its severity (you can also give a better `fix` and `verify`), or `dismiss` it if it is wrong. The script lists the ones you left out, and they stay in the report. Open the file again for the line number of each finding you add.
 
 - `area`: secrets, database, access, payments, injection, dependencies, costs, errors, releases, monitoring, growth, accessibility or seo
 - `severity`: `blocker` (users or money are at risk now), `serious` (fix before launch), `worth` (fix soon) or `small`
@@ -72,16 +75,22 @@ Save your decisions in a file outside the project, in a temporary folder:
 Then run:
 
 ```bash
-node scripts/review.mjs <folder> --judged decisions.json --html <report outside the project>.html
+node <skill>/scripts/review.mjs <folder> --judged <temporary folder>/decisions.json --html <report outside the project>.html
 ```
 
 Add `--online` again if you used it before. The script works out the verdict from your decisions.
+
+**For a GitHub link, delete the copy now**, before you answer. Do this also when the review failed:
+
+```bash
+node <skill>/scripts/fetch-repo.mjs delete <folder>
+```
 
 In your answer to the user, give:
 
 1. **READY** or **NOT READY**, and the reason in one sentence. If something could not be decided, say so.
 2. The problems, worst first. For each one: file and line, what could happen, the smallest fix, and how to check the fix.
-3. The questions that only the user can answer: backups, going back to an old version, alerts, separate test database, spending limits.
+3. The questions from "Only you can answer" in the report.
 4. What was not checked.
 5. The place of the report file.
 
@@ -96,11 +105,7 @@ Ask which problems to fix, and suggest the blockers first. After a yes:
 - **Live database:** write a migration file. Do not run it against the live database.
 - Run the review again at the end.
 
-For a GitHub link you cannot fix the copy. Give the steps instead. Then always delete the copy, also when the review failed:
-
-```bash
-node scripts/fetch-repo.mjs delete <folder>
-```
+For a GitHub link there is nothing to change, because the copy is deleted. Give the steps instead, or ask the user to open the project on their computer.
 
 ## Next steps to suggest
 

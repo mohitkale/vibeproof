@@ -28,12 +28,16 @@ export function applyJudgement(all, judged) {
   let findings = all;
   if (judged) {
     const known = new Set(all.map(f => f.id));
-    for (const id of [...(judged.confirm || []), ...(judged.dismiss || []).map(d => d.id)]) if (!known.has(id)) throw new Error(`The judgement names an unknown finding: ${clean(id)}`);
+    for (const id of [...(judged.confirm || []), ...(judged.change || []).map(c => c.id), ...(judged.dismiss || []).map(d => d.id)]) if (!known.has(id)) throw new Error(`The judgement names an unknown finding: ${clean(id)}`);
     findings = [];
     for (const f of all) {
       const no = (judged.dismiss || []).find(d => d.id === f.id);
       if (no && !no.reason) throw new Error(`Give a reason for setting aside ${f.id}`);
+      const other = (judged.change || []).find(c => c.id === f.id);
+      if (other && no) throw new Error(`${f.id} is both changed and set aside`);
+      if (other && (!SEVERITY[other.severity] || !other.reason)) throw new Error(`Give a known severity and a reason for changing ${f.id}`);
       if (no) setAside.push({ ...f, reason: no.reason });
+      else if (other) findings.push({ ...f, severity: other.severity, fix: other.fix || f.fix, verify: other.verify || f.verify, confidence: "likely", confirmed: true, changed: other.reason });
       else findings.push((judged.confirm || []).includes(f.id) ? { ...f, confidence: "likely", confirmed: true } : f);
     }
     for (const f of judged.add || []) {
@@ -65,7 +69,7 @@ export function toMarkdown(r) {
   const section = (title, list) => {
     if (!list.length) return;
     out.push("", `## ${title}`);
-    list.forEach((f, i) => out.push("", `### ${i + 1}. [${SEVERITY[f.severity]}] ${clean(f.title)}`, "", `- **Where:** \`${place(f)}\`${more(f)}`, `- **What could happen:** ${clean(f.risk, 500)}`, `- **Smallest fix:** ${clean(f.fix, 500)}`, `- **How to check:** ${clean(f.verify, 500)}`, `- **Id:** \`${clean(f.id, 300)}\``));
+    list.forEach((f, i) => out.push("", `### ${i + 1}. [${SEVERITY[f.severity]}] ${clean(f.title)}`, "", `- **Where:** \`${place(f)}\`${more(f)}`, `- **What could happen:** ${clean(f.risk, 500)}`, `- **Smallest fix:** ${clean(f.fix, 500)}`, `- **How to check:** ${clean(f.verify, 500)}`, ...(f.changed ? [`- **Why this level:** ${clean(f.changed, 400)}`] : []), `- **Id:** \`${clean(f.id, 300)}\``));
   };
   section("Problems", r.findings.filter(f => f.confidence !== "check"));
   section("Needs a closer look", r.findings.filter(f => f.confidence === "check"));
@@ -82,7 +86,7 @@ export const MARK = "<!-- vibeproof report -->";
 
 export function toHtml(r) {
   const state = r.verdict.ready === null ? "open" : r.verdict.ready ? "yes" : "no";
-  const card = f => `<article class="${f.severity}"><header><span class="tag">${SEVERITY[f.severity]}</span><span class="area">${html(AREAS[f.area])}</span></header><h3>${html(f.title)}</h3><p class="where"><code>${html(place(f))}</code>${html(more(f))}</p><dl><dt>What could happen</dt><dd>${html(f.risk)}</dd><dt>Smallest fix</dt><dd>${html(f.fix)}</dd><dt>How to check</dt><dd>${html(f.verify)}</dd></dl></article>`;
+  const card = f => `<article class="${f.severity}"><header><span class="tag">${SEVERITY[f.severity]}</span><span class="area">${html(AREAS[f.area])}</span></header><h3>${html(f.title)}</h3><p class="where"><code>${html(place(f))}</code>${html(more(f))}</p><dl><dt>What could happen</dt><dd>${html(f.risk)}</dd><dt>Smallest fix</dt><dd>${html(f.fix)}</dd><dt>How to check</dt><dd>${html(f.verify)}</dd>${f.changed ? `<dt>Why this level</dt><dd>${html(f.changed)}</dd>` : ""}</dl></article>`;
   const list = (title, items, note = "") => (items.length ? `<section><h2>${title} <small>${items.length}</small></h2>${note && `<p class="note">${note}</p>`}${items.map(card).join("")}</section>` : "");
   return `<!doctype html>
 ${MARK}

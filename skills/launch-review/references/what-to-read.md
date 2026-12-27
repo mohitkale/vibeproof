@@ -46,6 +46,12 @@ Source: https://docs.stripe.com/webhooks
 - Is AI output shown as HTML or used in a database command?
 - What does one very active user cost in a day?
 
+## Start-up in the browser
+
+- Reading or writing `localStorage` throws an error when the browser blocks site data. Without a `try`, can that stop the app before the first screen?
+- What does the user see when the first request, a big file, the 3D view, the camera or the microphone is not available? A spinner that never ends is a problem.
+- Do strong movement and flashes stop when the device asks for less motion?
+
 ## Errors and releases
 
 - Pick the three most important actions. What does the user see when the database, the payment provider or the AI service fails?

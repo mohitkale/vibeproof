@@ -2,7 +2,7 @@
 
 The format is based on Keep a Changelog, and this project uses semantic versioning.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-28
 
 ### Added
 

@@ -25,7 +25,7 @@ test("GitHub links: only github.com, and never an option", () => {
   for (const bad of ["https://evil.example/owner/repo", "https://github.com.evil.example/a/b", "git@github.com:a/b.git", "ext::sh -c id", "file:///etc", "--upload-pack=id/x", "https://github.com/a/..", "https://user:pass@github.com/a/b", "https://github.com/a/b/tree/--x"]) assert.throws(() => parseLink(bad), bad);
 });
 
-test("copying a hostile repository runs nothing, skips submodules and links, and is deleted after", t => {
+test("copying a hostile repository runs nothing, skips submodules and links, and is deleted after", async t => {
   const dir = project(t, { "repo/a.txt": "hello", "other/b.txt": "sub" });
   const proof = path.join(dir, "ran");
   git(`${dir}/other`, "init", "-q"); git(`${dir}/other`, "add", "."); git(`${dir}/other`, "commit", "-qm", "x");
@@ -42,6 +42,7 @@ test("copying a hostile repository runs nothing, skips submodules and links, and
   assert.deepEqual(fs.existsSync(`${copy}/sub`) ? fs.readdirSync(`${copy}/sub`) : [], []);
   assert.ok(!fs.lstatSync(`${copy}/link`).isSymbolicLink());
   assert.equal(git(copy, "rev-list", "--count", "HEAD").trim(), "1");
+  assert.equal((await review(copy)).project, `${path.basename(dir)}/repo`);
   deleteCopy(copy);
   assert.ok(!fs.existsSync(path.dirname(copy)));
   assert.ok(gitArguments("u", "t").includes("--no-recurse-submodules"));
@@ -110,6 +111,28 @@ test("the verdict follows the decisions, and every decision needs a reason", asy
   await assert.rejects(review(dir, { judged: { dismiss: [{ id }] } }), /reason/);
   await assert.rejects(review(dir, { judged: { confirm: ["made-up"] } }), /unknown finding/);
   await assert.rejects(review(dir, { judged: { add: [{ title: "x" }] } }), /no "area"/);
+});
+
+test("a decision can change a level, and added findings must name a real line", async t => {
+  const dir = project(t, { "package.json": { name: "x" }, "src/a.js": "eval(a)\n" });
+  const id = "eval@src/a.js:1";
+  const changed = await review(dir, { judged: { change: [{ id, severity: "small", reason: "Only the author uses it." }] } });
+  assert.equal(changed.verdict.label, "READY");
+  assert.equal(changed.setAside.length, 0);
+  assert.equal(changed.findings.find(f => f.id === id).severity, "small");
+  assert.match(toHtml(changed), /Only the author uses it/);
+  await assert.rejects(review(dir, { judged: { change: [{ id, severity: "tiny", reason: "x" }] } }), /known severity/);
+  await assert.rejects(review(dir, { judged: { change: [{ id, severity: "small", reason: "x" }], dismiss: [{ id, reason: "x" }] } }), /both/);
+  const extra = { area: "errors", severity: "worth", title: "t", risk: "r", fix: "f", verify: "v" };
+  await assert.rejects(review(dir, { judged: { add: [{ ...extra, file: "src/a.js", line: 99 }] } }), /line that does not exist/);
+  await assert.rejects(review(dir, { judged: { add: [{ ...extra, file: "../outside.js", line: 1 }] } }), /not read/);
+});
+
+test("questions about data are asked only when the project keeps data", async t => {
+  const game = await review(project(t, { "package.json": { name: "x" }, "src/a.js": "draw();\n" }));
+  assert.ok(!game.questions.some(q => /backup|database/.test(q.question)));
+  const app = await review(project(t, { "package.json": { name: "x" }, "db/1.sql": "create table notes (id int primary key);\n" }));
+  assert.ok(app.questions.some(q => /backup/.test(q.question)));
 });
 
 test("tests run only on this computer or on a confirmed test site", () => {

@@ -42,6 +42,11 @@ export async function review(root, { useOnline = false, judged = null, name, fet
   }
   if (useOnline) await online(project, add, { fetchImpl });
 
+  for (const f of (judged?.add || []).filter(x => x.file && x.line)) {
+    const text = Number.isInteger(f.line) ? project.files.find(x => x.path === f.file)?.text : undefined;
+    if (text === undefined) throw new Error(`An added finding names a file that was not read: ${clean(f.file)}:${clean(f.line)}`);
+    if (f.line < 1 || f.line > text.split("\n").length) throw new Error(`An added finding names a line that does not exist: ${clean(f.file)}:${f.line}`);
+  }
   const { findings, setAside } = applyJudgement(tidy(found), judged);
   const verdict = decide(findings, judged);
   const f = project.facts;
@@ -69,16 +74,17 @@ export async function review(root, { useOnline = false, judged = null, name, fet
     const mine = findings.filter(x => x.area === key);
     const sure = mine.filter(x => x.confidence !== "check").length;
     const look = mine.length - sure;
-    const result = [sure && n(sure, "problem"), look && `${look} to look at`].filter(Boolean).join(", ") || (seen[key][0] ? "nothing found" : "not found in this project");
+    const result = [sure && n(sure, "problem"), look && `${look} to look at`].filter(Boolean).join(", ") || (seen[key][0] ? "nothing found" : "nothing to check");
     return { key, name: title, result, seen: seen[key][0] ? seen[key][1] : "-", stops: mine.some(x => x.confidence !== "check" && /blocker|serious/.test(x.severity)) };
   });
 
   const answers = judged?.answers || [];
+  const keepsData = f.tables > 0 || project.endpoints.length > 0 || project.stack.some(s => /Supabase|Firebase|SQL|Mongo|Prisma|Drizzle|Redis|Neon|Convex/i.test(s));
   const questions = answers.length ? answers : [
-    { question: "When did you last restore a backup, to see if it works?" },
+    ...(keepsData ? [{ question: "When did you last restore a backup, to see if it works?" }] : []),
     { question: "How do you go back to the version from before, and how long does that take?" },
     { question: "Who gets a message when the app breaks at night?" },
-    { question: "Does your own computer use a different database from the live app?" },
+    ...(keepsData ? [{ question: "Does your own computer use a different database from the live app?" }] : []),
     ...(ai ? [{ question: "Is there a monthly spending limit at your AI provider?" }] : [])
   ];
   const notChecked = [
@@ -97,7 +103,22 @@ export async function review(root, { useOnline = false, judged = null, name, fet
     ...(project.skipped.links ? [`${project.skipped.links} links to other folders were not followed.`] : []),
     "Privacy law, licences and the design of the product."
   ];
-  return { project: clean(name || path.basename(root)), date: new Date().toISOString().slice(0, 10), judged: Boolean(judged), verdict, stack: project.stack, findings, setAside, areas, questions, notChecked, leads: f.leads, facts: { files: f.files, codeFiles: js, online: f.online || null } };
+  return { project: clean(name || copyName(root) || path.basename(root)), date: today(), judged: Boolean(judged), verdict, stack: project.stack, findings, setAside, areas, questions, notChecked, leads: f.leads, facts: { files: f.files, codeFiles: js, online: f.online || null } };
+}
+
+// The date on the user's own clock.
+function today() {
+  const now = new Date();
+  return new Date(now - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+// A copy from fetch-repo.mjs is always in a folder called "repo". The real name is in the file next to it.
+function copyName(root) {
+  try {
+    return /^Repository: ([\w.-]+\/[\w.-]+)$/m.exec(fs.readFileSync(path.join(path.dirname(root), ".vibeproof-copy"), "utf8"))?.[1];
+  } catch {
+    return undefined;
+  }
 }
 
 export function writeReport(file, html, reviewed) {
@@ -128,6 +149,8 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new 
     const result = await review(root, { useOnline: options.online, judged, name: options.name });
     if (!result.facts.files) throw new Error("No readable project files were found here.");
     console.log(options.json ? JSON.stringify(result, null, 2) : toMarkdown(result));
+    const undecided = judged ? result.findings.filter(f => !f.confirmed && !f.byAgent) : [];
+    if (undecided.length) console.error(`No decision yet for ${undecided.length} of the script's findings: ${undecided.slice(0, 10).map(f => clean(f.id, 300)).join(", ")}${undecided.length > 10 ? ", ..." : ""}`);
     if (options.html) console.error(`Report: ${writeReport(options.html, toHtml(result), root)}`);
   } catch (error) {
     console.error(`vibeproof: ${error.message}`);

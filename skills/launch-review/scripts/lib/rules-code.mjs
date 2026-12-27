@@ -174,7 +174,7 @@ export function code(project, add) {
         const outside = /\bfetch\(|supabase|axios|location\.|\.value\b|localStorage/.test(code) && /(?<![A-Z_\]])\.(title|name|body|text|content|message|comment|description|bio|email|username|label|caption)\b/.test(value) && !/Object\.(entries|keys|values)\(\s*[A-Z][A-Z0-9_]*\s*\)|\b[A-Z][A-Z0-9_]{2,}\.map\(/.test(value);
         put(m.index, {
           rule: "page-injection", area: "injection", severity: outside ? "serious" : "worth", confidence: outside ? "likely" : "check", group: `page-injection-${outside}`, title: "Text is put into the page as HTML",
-          risk: "A user can save a script as their name or note. It then runs in other people's browsers and can use their account.",
+          risk: outside ? "A user can save a script as their name or note. It then runs in other people's browsers and can use their account." : "If a user can write any of this text, they can run a script in other people's browsers. Text that is fixed in the code is fine.",
           fix: "Use `textContent`, or clean the HTML with a library such as DOMPurify.", verify: "Save `<img src=x onerror=alert(1)>` as a title. It shows as plain text."
         });
       }

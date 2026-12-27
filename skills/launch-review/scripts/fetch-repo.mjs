@@ -25,7 +25,7 @@ export function gitArguments(url, target, { branch, protocol = "https" } = {}) {
 
 export function getCopy(url, options = {}) {
   const outer = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "vibeproof-"));
-  fs.writeFileSync(path.join(outer, MARKER), "Temporary copy made by vibeproof. Safe to delete.\n");
+  fs.writeFileSync(path.join(outer, MARKER), `Temporary copy made by vibeproof. Safe to delete.\nRepository: ${/([^/]+\/[^/]+?)(?:\.git)?$/.exec(url)?.[1] ?? "unknown"}\n`);
   const target = path.join(outer, "repo");
   const env = { PATH: process.env.PATH, HOME: outer, SystemRoot: process.env.SystemRoot, GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: os.devNull, GIT_LFS_SKIP_SMUDGE: "1", GIT_ASKPASS: "", HTTPS_PROXY: process.env.HTTPS_PROXY || process.env.https_proxy || "" };
   const run = spawnSync("git", gitArguments(url, target, options), { env, encoding: "utf8", timeout: 180_000 });
