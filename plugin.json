@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibeproof",
+  "version": "1.0.0",
+  "description": "Is your vibe-coded app ready to launch? One command reviews a project or GitHub repo for security, access, payments, AI costs, scale and SEO, then gives a clear verdict.",
+  "author": {
+    "name": "Mohit Kale"
+  },
+  "license": "MIT",
+  "keywords": [
+    "vibe-coding",
+    "launch-checklist",
+    "security",
+    "code-review",
+    "supabase",
+    "access-control",
+    "load-testing",
+    "seo",
+    "geo",
+    "aeo"
+  ],
+  "homepage": "https://github.com/mohitkale/vibeproof",
+  "repository": "https://github.com/mohitkale/vibeproof"
+}
