@@ -1,0 +1,15 @@
+{
+  "baseUrl": "http://localhost:4100",
+  "signUp": { "method": "POST", "path": "/api/signup", "body": { "email": "{email}", "password": "{password}" } },
+  "signIn": { "method": "POST", "path": "/api/login", "body": { "email": "{email}", "password": "{password}" } },
+  "records": [
+    {
+      "name": "note",
+      "create": { "method": "POST", "path": "/api/notes", "body": { "title": "{marker}", "body": "Private text" }, "idFrom": "id" },
+      "read": { "path": "/api/notes/{id}" },
+      "list": { "path": "/api/notes" },
+      "update": { "method": "PATCH", "path": "/api/notes/{id}", "body": { "title": "{marker}", "body": "Private text" } },
+      "delete": { "method": "DELETE", "path": "/api/notes/{id}" }
+    }
+  ]
+}

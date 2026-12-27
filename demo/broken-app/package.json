@@ -1,0 +1,13 @@
+{
+  "name": "tiny-notes-broken",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "prisma db push --accept-data-loss"
+  },
+  "dependencies": {
+    "Easy-Session-Guard": "^1.0.0",
+    "stripe": "latest"
+  }
+}

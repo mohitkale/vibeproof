@@ -1,0 +1,8 @@
+{
+  "confirm": ["list-not-filtered@server.mjs:40", "text-for-ai-tools@README.md:5"],
+  "add": [
+    { "area": "access", "severity": "serious", "file": "server.mjs", "line": 34, "title": "Sign-ins never end", "risk": "A stolen or forgotten sign-in works until the server restarts.", "fix": "Save an end time with each sign-in, and refuse it after 7 days.", "verify": "A sign-in with an old end time gets status 401." },
+    { "area": "access", "severity": "worth", "file": "server.mjs", "line": 23, "title": "Sign-up accepts any password, even an empty one", "risk": "Accounts with weak passwords are easy to take over.", "fix": "Ask for at least 10 characters, and check the email address.", "verify": "Sign up with an empty password. The answer is status 400." }
+  ],
+  "answers": [{ "question": "Backups, alerts and going back to an old version:", "answer": "Not answered. This is a demo." }]
+}

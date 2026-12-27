@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny Notes: short notes you can find again</title>
+  <meta name="description" content="Tiny Notes keeps short private notes with tags, and finds them again in one search. Free for up to 1,000 notes.">
+  <link rel="canonical" href="https://tiny-notes.example/">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tiny Notes","url":"https://tiny-notes.example/","applicationCategory":"ProductivityApplication"}</script>
+</head>
+<body>
+  <main>
+    <h1>Short notes you can find again</h1>
+    <img src="/logo.svg" width="64" height="64" alt="Tiny Notes logo: a folded page">
+    <p>Tiny Notes keeps short private notes. Add a tag, then find any note with one search. Only you can read your notes.</p>
+    <h2>How much does it cost?</h2>
+    <p>It is free for up to 1,000 notes. The Pro plan costs 9 US dollars a month and has no limit.</p>
+    <h2>Sign in</h2>
+    <form id="sign-in">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <p id="message" role="status"></p>
+    </form>
+    <ul id="notes"></ul>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

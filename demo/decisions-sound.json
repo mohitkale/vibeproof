@@ -1,0 +1,8 @@
+{
+  "answers": [
+    { "question": "Backups:", "answer": "Daily, and one is restored each month (docs/operations.md)." },
+    { "question": "Undo a release:", "answer": "Promote the previous deployment (docs/operations.md)." },
+    { "question": "Alerts:", "answer": "Error logs alert the owner (docs/operations.md)." },
+    { "question": "AI spending limit:", "answer": "Monthly at the provider, and daily for each user (docs/operations.md)." }
+  ]
+}
