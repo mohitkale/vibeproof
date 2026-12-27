@@ -1,0 +1,25 @@
+{
+  "assumptions": {
+    "requests": { "value": 300, "from": "guess", "means": "Server requests per user each month" },
+    "cpuHours": { "value": 0.0000139, "from": "guess", "means": "Processor hours per request (50 ms)" },
+    "memoryHours": { "value": 0.0001111, "from": "guess", "means": "Memory hours per request (2 GB for 200 ms)" },
+    "egressGb": { "value": 0.02, "from": "guess", "means": "GB sent from the database and storage per user each month" },
+    "aiCalls": { "value": 20, "from": "guess", "means": "AI summaries per user each month" },
+    "aiInput": { "value": 1500, "from": "guess", "means": "Tokens sent per AI summary" },
+    "aiOutput": { "value": 300, "from": "user", "means": "Most tokens in an AI answer (limit in the code)" },
+    "one": { "value": 1, "from": "user", "means": "Share of users who sign in each month" }
+  },
+  "credit": 20,
+  "creditFor": ["Vercel requests", "Vercel processor (US East)", "Vercel memory (US East)"],
+  "prices": [
+    { "name": "Vercel Pro plan", "monthly": 20, "source": "https://vercel.com/docs/plans/pro-plan", "checked": "2026-12-27" },
+    { "name": "Vercel requests", "price": 0.6, "per": 1000000, "uses": ["requests"], "source": "https://vercel.com/docs/functions/usage-and-pricing", "checked": "2026-12-27" },
+    { "name": "Vercel processor (US East)", "price": 0.128, "per": 1, "uses": ["requests", "cpuHours"], "source": "https://vercel.com/docs/functions/usage-and-pricing", "checked": "2026-12-27" },
+    { "name": "Vercel memory (US East)", "price": 0.0106, "per": 1, "uses": ["requests", "memoryHours"], "source": "https://vercel.com/docs/functions/usage-and-pricing", "checked": "2026-12-27" },
+    { "name": "Supabase Pro plan", "monthly": 25, "source": "https://supabase.com/docs/guides/platform/billing-on-supabase", "checked": "2026-12-27" },
+    { "name": "Supabase signed-in users", "price": 0.00325, "per": 1, "included": 100000, "uses": ["one"], "source": "https://supabase.com/docs/guides/platform/billing-on-supabase", "checked": "2026-12-27" },
+    { "name": "Supabase data sent", "price": 0.09, "per": 1, "included": 250, "uses": ["egressGb"], "source": "https://supabase.com/docs/guides/platform/billing-on-supabase", "checked": "2026-12-27" },
+    { "name": "Claude Haiku 5.5, text sent", "price": 0.1, "per": 1000000, "uses": ["aiCalls", "aiInput"], "source": "https://platform.claude.com/docs/en/about-claude/pricing", "checked": "2026-12-27" },
+    { "name": "Claude Haiku 5.5, answers", "price": 0.5, "per": 1000000, "uses": ["aiCalls", "aiOutput"], "source": "https://platform.claude.com/docs/en/about-claude/pricing", "checked": "2026-12-27" }
+  ]
+}
