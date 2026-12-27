@@ -38,7 +38,7 @@ You need [Node.js](https://nodejs.org) 22 or later. A GitHub link also needs git
 npx skills add mohitkale/vibeproof
 ```
 
-Then ask: "Use launch-review on this project." The skills follow the shared format, but I have not tried them in these agents yet. See [What was tested](#what-was-tested).
+Then ask: "Use launch-review on this project." The install is tested, but I have not used the skills in Codex or Cursor yet. See [What was tested](#what-was-tested).
 
 ## What the review checks
 
@@ -124,7 +124,8 @@ Everything below was really run. See [docs/proof.md](docs/proof.md) for the full
 - **Real projects.** On five public projects that were not made for this test, the first version raised false alarms, two of them blockers. They are now fixed, and each has a test. [docs/proof.md](docs/proof.md#real-projects) lists them, and what is left.
 - **Claude Code** loads the plugin and lists all five skills.
 - **A full review from a GitHub link.** An assistant with only the skill reviewed a public browser game, and found two start-up problems that the script missed. [docs/proof.md](docs/proof.md#a-full-review-from-a-github-link) has the details.
-- **Not tested:** `npx skills add`, Codex and Cursor.
+- **`npx skills add`** installs all five skills, and their scripts run from the installed copies. Tested on a Mac with version 1.12.2.
+- **Not tested:** using the skills in Codex or Cursor, and Windows.
 
 I wrote both the demo apps and the rules, so expect lower numbers on your project. Please report false alarms, without private code.
 
