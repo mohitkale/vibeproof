@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SKIP_DIRS = new Set([".git", "node_modules", "bower_components", "vendor", "dist", "build", "out", ".next", ".nuxt", ".output", ".svelte-kit", ".vercel", ".netlify", ".turbo", ".cache", "coverage", "__pycache__", ".venv", "venv", "env", "target", "Pods", ".gradle", ".expo", ".idea", ".vscode"]);
-const TEXT = /\.(m?[jt]sx?|cjs|cts|vue|svelte|astro|html?|css|json|jsonc|sql|prisma|rules|py|rb|php|go|java|kt|cs|rs|toml|ya?ml|txt|md|mdx|xml|env|sh|graphql|ini|cfg|conf|pem|key)$/i;
+const TEXT = /\.(m?[jt]sx?|cjs|cts|vue|svelte|astro|html?|ejs|hbs|handlebars|njk|jinja2?|css|json|jsonc|sql|prisma|rules|py|rb|php|go|java|kt|cs|rs|toml|ya?ml|txt|md|mdx|xml|env|sh|graphql|ini|cfg|conf|pem|key)$/i;
 const TEXT_NAMES = /^(\.env.*|Dockerfile.*|Containerfile|Procfile|\.gitignore|\.dockerignore|Gemfile|Pipfile|requirements.*\.txt|\.npmrc|yarn\.lock|_headers|_redirects)$/i;
 export const LIMITS = { files: 6000, bytes: 512 * 1024, lockBytes: 20 * 1024 * 1024 };
 

@@ -11,6 +11,7 @@ import { toHtml } from "../skills/launch-review/scripts/lib/report.mjs";
 import { run as accessTest, toText as accessText } from "../skills/test-user-access/scripts/access-test.mjs";
 import { run as loadTest, toText as loadText } from "../skills/load-test-and-cost/scripts/load-test.mjs";
 import { check as seoCheck } from "../skills/seo-readiness/scripts/seo-check.mjs";
+import { check as siteCheck } from "../skills/check-live-site/scripts/site-check.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const demo = name => path.join(root, "demo", name);
@@ -49,7 +50,7 @@ try {
     await post("/api/signup", user);
     const cookie = (await post("/api/login", user)).headers.getSetCookie()[0].split(";")[0];
     for (let i = 0; i < 30; i++) await post("/api/notes", { title: `Note ${i}`, body: "Sample text" }, cookie);
-    results[name] = { access, load: await loadTest({ address: url, paths: ["/api/notes"], users: 20, seconds: 4, cookie }), seo: await seoCheck(url) };
+    results[name] = { access, load: await loadTest({ address: url, paths: ["/api/notes"], users: 20, seconds: 4, cookie }), seo: await seoCheck(url), site: await siteCheck(url) };
   }
   const count = by => rows.filter(r => r.found === by).length;
   const port = text => text.replace(/localhost:\d+/g, "localhost");
@@ -110,6 +111,13 @@ The test itself stops at 300 requests a second, so the sound app may be able to 
 
 - **Broken demo:** ${seo(results["broken-app"]).length} different problems: ${seo(results["broken-app"]).join("; ")}.
 - **Sound demo:** ${seo(results["sound-app"]).length} problems.
+
+## Live site check on the running apps
+
+- **Broken demo:** ${results["broken-app"].site.problems.length} problems: ${results["broken-app"].site.problems.map(p => p.title).join("; ")}.
+- **Sound demo:** ${results["sound-app"].site.problems.length} problems.
+
+The demo apps run on this computer, so https and the sign-in cookies are not covered here. \`tests/live.test.mjs\` runs the check against a leaky test site with made-up keys, a public \`.env\` file, open CORS and a weak cookie, and against a careful one.
 `;
   const file = path.join(root, "docs/proof.md");
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";

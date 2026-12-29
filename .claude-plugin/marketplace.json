@@ -11,7 +11,7 @@
       "name": "vibeproof",
       "source": "./",
       "description": "Is your vibe-coded app ready to launch? One command reviews a project or GitHub repo for security, access, payments, AI costs, scale and SEO, then gives a clear verdict.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "development",
       "tags": [
         "vibe-coding",

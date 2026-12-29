@@ -1,12 +1,12 @@
 # Proof
 
-Written by `node scripts/prove.mjs` on 2026-12-28, with Node.js 24.18.1 on darwin. The numbers come from real runs against the two demo apps in [demo/](../demo). The apps, users and data are made up.
+Written by `node scripts/prove.mjs` on 2026-12-30, with Node.js 24.18.1 on darwin. The numbers come from real runs against the two demo apps in [demo/](../demo). The apps, users and data are made up.
 
 The same person wrote the demo apps and the rules, so these results show that the tool works as planned. They do not show how much it finds in your app. See "Real projects" below for that.
 
-## Broken demo: 44 planted problems
+## Broken demo: 46 planted problems
 
-- **40** reported as problems by the script
+- **42** reported as problems by the script
 - **2** marked "needs a closer look" by the script
 - **2** not found by the script. Someone has to read the code for these.
 - **0** findings that were not planted
@@ -39,6 +39,8 @@ The same person wrote the demo apps and the rules, so these results show that th
 | costs | AI answers have no maximum length | yes |
 | costs | No limit on sign-in attempts | yes |
 | errors | Internal error details shown to users | yes |
+| injection | Search text put into the page by the server | yes |
+| injection | Link that sends visitors to any website | yes |
 | errors | Call to another service without a time limit | yes |
 | releases | Build script that can delete live data | yes |
 | releases | Migration that deletes a column | yes |
@@ -87,7 +89,7 @@ ok       note: Visitor without an account tried to change a record of Test user 
 PROBLEM  note: Test user A tried to delete a record of Test user B. Status 200. The record was really deleted.
 PROBLEM  note: Visitor without an account tried to delete a record of Test user B. Status 200. The record was really deleted.
 
-Test accounts left in the app: vibeproof-a-cc7f55f2@example.test, vibeproof-b-cc7f55f2@example.test
+Test accounts left in the app: vibeproof-a-b411c81c@example.test, vibeproof-b-b411c81c@example.test
 Only the records and actions in the plan were tested.
 ```
 
@@ -112,7 +114,7 @@ ok       note: Visitor without an account tried to change a record of Test user 
 ok       note: Test user A tried to delete a record of Test user B. Status 404. The record is unchanged.
 ok       note: Visitor without an account tried to delete a record of Test user B. Status 401. The record is unchanged.
 
-Test accounts left in the app: vibeproof-a-7f053004@example.test, vibeproof-b-7f053004@example.test
+Test accounts left in the app: vibeproof-a-46bd9e49@example.test, vibeproof-b-46bd9e49@example.test
 Only the records and actions in the plan were tested.
 ```
 
@@ -128,9 +130,9 @@ It returns every note of every user, and asks the database once more for each no
 Load test on http://localhost: /api/notes
 
     Users    Requests  Per second   Median ms    Slow ms*      Failed     Refused     Size KB
-        1          76          19        48.7        72.5           0           0        91.0
-        5          94          22       182.1       376.5           0           0        91.0
-       20         117          24       438.3      4123.3           0           0        91.0
+        1         100          25        39.8        52.3           0           0        91.0
+        5          94          22       180.1       373.6           0           0        91.0
+       20         112          23       504.2      4333.5           0           0        91.0
 
 * 1 in 20 requests was slower than this.
 PROBLEM: with more users, some people wait longer than 1 second.
@@ -145,9 +147,9 @@ It returns 20 notes of the signed-in user, with one database request.
 Load test on http://localhost: /api/notes
 
     Users    Requests  Per second   Median ms    Slow ms*      Failed     Refused     Size KB
-        1        1187         297         0.9         1.2           0           0         0.8
-        5        1180         294         1.2         1.9           0           0         0.8
-       20        1200         298         2.6         4.4           0           0         0.8
+        1        1270         317         0.9         1.5           0           0         0.8
+        5        1200         300         1.2         1.8           0           0         0.8
+       20        1200         300         2.6         5.0           0           0         0.8
 
 * 1 in 20 requests was slower than this.
 The app kept up at this load.
@@ -160,6 +162,13 @@ The test itself stops at 300 requests a second, so the sound app may be able to 
 
 - **Broken demo:** 10 different problems: robots.txt blocks Googlebot; This page tells search engines to stay away; robots.txt blocks Bingbot; robots.txt blocks OAI-SearchBot; robots.txt blocks Claude-SearchBot; robots.txt blocks PerplexityBot; The title is still the starter text "Vite App"; The page is empty until JavaScript runs; There is no sitemap; The page has no description.
 - **Sound demo:** 0 problems.
+
+## Live site check on the running apps
+
+- **Broken demo:** 3 problems: There is no Content Security Policy; Other websites can show your site inside their page; Browsers may guess the type of a file.
+- **Sound demo:** 0 problems.
+
+The demo apps run on this computer, so https and the sign-in cookies are not covered here. `tests/live.test.mjs` runs the check against a leaky test site with made-up keys, a public `.env` file, open CORS and a weak cookie, and against a careful one.
 
 ## Real projects
 
@@ -189,6 +198,15 @@ What the author saw in the code:
 - **Does not fit:** "nothing reports errors to you" for an app that runs only on its user's own computer.
 
 The rules were changed after looking at these projects, so they are no longer a fair test. New projects will show new false alarms. It is also not known what the script missed here.
+
+### Again for version 1.1
+
+The new rules were compared with the old ones on 15 of the owner's projects, most of them private: 4,722 files.
+
+- **First run:** one crash, and two false alarms that took the site's own address for text from a visitor. All three are fixed, and each has a test in `tests/attacks.test.mjs`.
+- **After the fixes:** one new problem in all 15 projects. It is right: a setting with a Gemini key that is copied into the browser code.
+
+The same limits apply: one owner, and rules that were changed after looking.
 
 ## A full review from a GitHub link
 

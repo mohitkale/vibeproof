@@ -1,6 +1,6 @@
 ---
 name: launch-review
-description: Reviews a whole app before launch and gives a ready or not ready verdict, with the most serious problems first. Works on the current project, a folder or a GitHub link. Checks leaked secrets, open databases (Supabase RLS, Firebase rules), access control, payments and webhooks, injection, made-up packages, AI costs, error handling, backups, migrations, alerts, database growth, accessibility and SEO. Use when the user asks if an app is safe, secure, ready to launch or production ready, wants a review of vibe-coded or AI-built code, or shares a repository link to check.
+description: Reviews a whole app before launch and gives a ready or not ready verdict, with the most serious problems first. Works on the current project, a folder or a GitHub link. Checks leaked secrets, open databases (Supabase RLS, Firebase rules), access control, payments and webhooks, injection (XSS, SQL, NoSQL), cookies, made-up packages, AI costs, error handling, backups, migrations, alerts, database growth, accessibility and SEO. Use when the user asks if an app is safe, secure, ready to launch or production ready, wants a review of vibe-coded or AI-built code, or shares a repository link to check.
 license: MIT
 compatibility: Needs Node.js 22 or later. The GitHub link route also needs git and a network connection.
 ---

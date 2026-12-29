@@ -93,5 +93,15 @@ app.post("/api/webhooks/stripe", (req, res) => {
   res.json(200, { received: true });
 });
 
+app.get("/search", (req, res) => {
+  res.writeHead(200, { "content-type": "text/html" });
+  res.end(`<h1>Results for ${req.query.q}</h1>`);
+});
+
+app.get("/go", (req, res) => {
+  res.writeHead(302, { location: req.query.next });
+  res.end();
+});
+
 const port = Number(process.env.PORT || 4100);
 app.server.listen(port, "127.0.0.1", () => console.log(`Broken demo: http://localhost:${app.server.address().port}`));

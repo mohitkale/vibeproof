@@ -1,23 +1,11 @@
 import { lineAt } from "./source.mjs";
+import { FAKE, GOOGLE_KEY, findKeys } from "./keys.mjs";
 
-// Prefixes that the providers document. The value itself is never kept or printed.
-const KEYS = [
-  ["Stripe live secret key", /\b[sr]k_live_[A-Za-z0-9]{16,}/g, "blocker"],
-  ["Stripe test secret key", /\b[sr]k_test_[A-Za-z0-9]{16,}/g, "worth"],
-  ["Stripe webhook secret", /\bwhsec_[A-Za-z0-9+/=]{20,}/g, "serious"],
-  ["OpenAI API key", /\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,}|\bsk-[A-Za-z0-9]{32,}/g, "blocker"],
-  ["Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}/g, "blocker"],
-  ["Supabase secret key", /\bsb_secret_[A-Za-z0-9_-]{16,}/g, "blocker"],
-  ["AWS access key", /\b(?:AKIA|ASIA)[A-Z2-7]{16}\b/g, "blocker"],
-  ["GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/g, "blocker"],
-  ["Slack token", /\bxox[abprs]-[A-Za-z0-9-]{20,}/g, "blocker"],
-  ["SendGrid API key", /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g, "blocker"],
-  ["Resend API key", /\bre_[A-Za-z0-9]{8,}_[A-Za-z0-9]{16,}/g, "blocker"],
-  ["private key", /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----\s*[A-Za-z0-9+/=]{40,}/g, "blocker"]
-];
-const FAKE = /example|placeholder|your[-_ ]?|change[-_ ]?me|replace|xxxx|dummy|redacted|\.\.\.|<[^>]*>|(.)\1{5,}|123456|abcdef|process\.env|\$\{/i;
 const NAMED = /\b([A-Za-z_]*(?:secret|passwd|password|api_?key|apikey|private_?key|auth_?token|access_?token|service_?role(?:_?key)?))["']?\s*[:=]\s*(["'`])([^"'`\s]{12,})\2/gi;
-const PUBLIC = /\b((?:NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|NUXT_PUBLIC|PUBLIC|GATSBY)_[A-Z0-9_]*(?:SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD|OPENAI_(?:API_)?KEY|ANTHROPIC_(?:API_)?KEY|DATABASE_URL)[A-Z0-9_]*)\b/g;
+const PREFIX = "(?:NEXT_PUBLIC|VITE|EXPO_PUBLIC|REACT_APP|NUXT_PUBLIC|PUBLIC|GATSBY|VUE_APP)";
+// Services whose keys must stay on the server. Maps, Firebase, analytics and "publishable" keys are made to be public.
+const PRIVATE_SERVICE = "OPENAI|ANTHROPIC|CLAUDE|GEMINI|GENAI|GOOGLE_AI|GOOGLE_GENERATIVE_AI|GROQ|GROK|XAI|MISTRAL|COHERE|DEEPSEEK|OPENROUTER|PERPLEXITY|REPLICATE|HUGGING_?FACE|HF|ELEVEN_?LABS|TOGETHER|FIREWORKS|AI|LLM|RESEND|SENDGRID|MAILGUN|POSTMARK|BREVO|TWILIO|GITHUB|NOTION|AIRTABLE";
+const PUBLIC = new RegExp(String.raw`\b(${PREFIX}_(?:[A-Z0-9_]*(?:SECRET|SERVICE_ROLE|PRIVATE_KEY|PASSWORD|DATABASE_URL)[A-Z0-9_]*|(?:[A-Z0-9]+_)*(?:${PRIVATE_SERVICE})_(?:[A-Z0-9]+_)*(?:KEY|TOKEN)))\b`, "g");
 
 const mixed = value => /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
 
@@ -40,20 +28,13 @@ export function secrets(project, add) {
         verify: "The old key no longer works at the provider, and a new review does not list this line."
       });
     };
-    for (const [kind, regex, severity] of KEYS) {
-      for (const m of file.text.matchAll(regex)) if (!FAKE.test(m[0])) report(m.index, kind, file.isApp ? severity : "serious", file.isApp ? "sure" : "check");
-    }
-    for (const m of file.text.matchAll(/\beyJ[A-Za-z0-9_-]{10,}\.(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}/g)) {
-      let role = "";
-      try { role = JSON.parse(Buffer.from(m[1], "base64url")).role; } catch { /* not a readable token */ }
-      if (role === "service_role") report(m.index, "Supabase service_role key", "blocker", "sure");
-    }
+    for (const k of findKeys(file.text)) report(k.index, k.kind, file.isApp || k.severity === "worth" ? k.severity : "serious", file.isApp && k.sure ? "sure" : "check");
     for (const m of file.text.matchAll(/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s"'`/]+:([^@\s"'`]+)@([^/\s"'`:]+)/g)) {
       if (!FAKE.test(m[0]) && !/^(localhost|127\.|db$|postgres$|host)/.test(m[2]) && !/^(postgres|password|pass|root)$/i.test(m[1])) report(m.index, "database password", "blocker");
     }
     if (file.isApp && (file.lang === "js" || file.lang === "py")) {
       for (const m of file.code.matchAll(NAMED)) {
-        if (mixed(m[3]) && !FAKE.test(m[3]) && !/[/.:]{1}\w+[/.:]/.test(m[3])) report(m.index, `value for "${m[1]}"`, "blocker");
+        if (mixed(m[3]) && !FAKE.test(m[3]) && !m[3].match(GOOGLE_KEY) && !/[/.:]{1}\w+[/.:]/.test(m[3])) report(m.index, `value for "${m[1]}"`, "blocker");
       }
     }
     if (file.isApp || envSample(file)) {
@@ -68,7 +49,9 @@ export function secrets(project, add) {
         });
       }
     }
-    const direct = file.isApp && /dangerouslyAllowBrowser\s*:\s*true/.exec(file.code);
+    // Code that runs in the visitor's browser: marked "use client", or served as it is from a public folder.
+    const inBrowser = file.isApp && file.lang === "js" && (/^\s*["']use client["']/.test(file.code) || (/(^|\/)(public|static|www)\//.test(file.path) && !/(^|\/)api\//.test(file.path)));
+    const direct = file.isApp && (/dangerouslyAllowBrowser\s*:\s*true/.exec(file.code) || (inBrowser && /https:\/\/(?:api\.(?:openai|anthropic|groq|mistral|deepseek|perplexity|x)\.(?:com|ai)|generativelanguage\.googleapis\.com|openrouter\.ai)\//.exec(file.code)));
     if (direct) add({
       rule: "ai-key-in-browser", area: "secrets", severity: "blocker", confidence: "likely", file: file.path, line: lineAt(file.code, direct.index),
       title: "The AI provider is called from the browser with your key",
