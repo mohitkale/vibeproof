@@ -12,6 +12,14 @@ Use only the parts that fit the project. For each problem you find, note the fil
 - Password reset: does the link work once, and end after a short time?
 - File downloads: can someone guess the address of another user's file?
 
+## Web attacks
+
+- **CSRF:** the sign-in is a cookie with `SameSite=None`, or a `GET` address changes data. Can another website send that request?
+- **XSS:** follow text that users write to every place that shows it, also emails, PDF files and admin pages. Is a link such as `javascript:...` accepted as a website or profile address?
+- **Uploads:** which file types are accepted, how big, and are they served from your own address? An uploaded `.html` or `.svg` file can run a script there.
+- **Links from users:** where does the app send a visitor after the sign-in? Only to its own pages?
+- **Python, PHP, Ruby and Go:** the script knows few patterns for these. Read the database commands, templates and system commands yourself.
+
 ## Supabase
 
 - A table needs row level security **and** rules. Without rules, nobody can read it. With `true` as the rule, everyone can.

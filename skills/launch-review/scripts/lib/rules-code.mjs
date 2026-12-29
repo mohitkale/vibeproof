@@ -10,8 +10,8 @@ const READS = /\bSELECT\b[\s\S]*\bFROM\b|\.(findMany|findFirst|findUnique|findOn
 const LIMITED = /[Rr]ate_?-?[Ll]imit|RATE_LIMIT|[Ll]imiter|[Tt]hrottle|[Ss]lowDown|[Qq]uota|[a-z]Limit\b(?!\s*:)|(?<!\.)\blimit\w*\(\s*(?:req|request|user|ip|key)/;
 const AI = /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai|\.(chat\.completions|responses|messages|images|embeddings)\.(create|stream|generate)\(|\b(generateText|streamText|generateObject|streamObject|generateImage)\(|\.generateContent(Stream)?\(/;
 const AI_CAP = /max_tokens|max_output_tokens|max_completion_tokens|maxTokens|maxOutputTokens/;
-const INPUT = String.raw`(?:req|request|ctx\.req|c\.req|event|context)\.(?:body|query|params|param\(|headers|cookies|nextUrl|url|args|form|json|GET|POST)|searchParams|formData|\bparams\.`;
-const FROM_INPUT = new RegExp(INPUT);
+export const INPUT = String.raw`(?:req|request|ctx\.req|c\.req|event|context)\.(?:body|query|params|param\(|headers|cookies|nextUrl|url|args|form|json|GET|POST)|searchParams|formData|\bparams\.`;
+export const FROM_INPUT = new RegExp(INPUT);
 
 export function code(project, add) {
   const globalAuth = file => new RegExp(String.raw`\.use\(\s*[^)]*(auth|requireUser|session|protect)`, "i").test(file.code);
@@ -207,15 +207,6 @@ export function code(project, add) {
         rule: "session-not-verified", area: "access", severity: "serious", confidence: "check", title: "Server code trusts getSession()",
         risk: "It reads the sign-in cookie without checking it, and a cookie can be forged.", fix: "Use `supabase.auth.getClaims()` in server code.", verify: "Send a changed cookie. The request is refused."
       });
-      for (const m of code.matchAll(/set-cookie["']?\s*[,:]\s*(`[^`]*`|"[^"]*")|\bcookies?(?:\(\))?\.set\(|res\.cookie\(/gi)) {
-        const open = m[1] ? 0 : code.indexOf("(", m.index + m[0].length - 1);
-        const text = m[1] || code.slice(open, closing(code, open) + 1);
-        if (!/session|token|auth|sid|jwt/i.test(text) || /httponly/i.test(text) || /options|\.\.\.|max-age=0|maxAge:\s*0/i.test(text)) continue;
-        put(m.index, {
-          rule: "cookie-readable", area: "access", severity: "worth", confidence: "likely", title: "The sign-in cookie can be read by scripts",
-          risk: "If a bad script gets into the page, it can steal the sign-in and use the account.", fix: "Set `HttpOnly`, `Secure` and `SameSite=Lax` on the cookie.", verify: "Type `document.cookie` in the browser console. The sign-in cookie is not shown."
-        });
-      }
       for (const m of code.matchAll(/localStorage\.setItem\(\s*["'`][^"'`]*(token|jwt|session)[^"'`]*["'`]/gi)) put(m.index, {
         rule: "token-in-localstorage", area: "access", severity: "worth", confidence: "likely", title: "The sign-in token is kept in localStorage",
         risk: "Any script on the page can read it and use the account.", fix: "Keep the session in an `HttpOnly` cookie.", verify: "After signing in, localStorage holds no token."

@@ -1,6 +1,6 @@
 # Privacy policy: vibeproof
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-30
 
 **Maintainer:** Mohit Kale
 
@@ -17,6 +17,7 @@ vibeproof has no server, no analytics and no telemetry. The maintainer receives 
 | `fetch-repo.mjs` | A public GitHub repository | A normal git download request to github.com, without your sign-in |
 | `access-test.mjs`, `load-test.mjs` | Your plan, and test sign-in details from environment variables | Requests to the app you name, only on your computer or a test site you confirm |
 | `seo-check.mjs` | Up to 30 pages of the site you name | Normal page requests to that site |
+| `site-check.mjs` | The first page of a site you confirm is yours, up to 40 of its script files, and four fixed addresses such as `/.env` | Normal page requests to that site, without a sign-in |
 | `estimate-cost.mjs` | Your cost file | Nothing |
 
 A secret that the review finds is never printed. The report names only the file, the line and the kind of key.

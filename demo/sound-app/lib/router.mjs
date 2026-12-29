@@ -15,6 +15,8 @@ export function createRouter({ publicDir, onError }) {
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
+    res.setHeader("content-security-policy", "default-src 'self'; frame-ancestors 'self'");
+    res.setHeader("x-content-type-options", "nosniff");
     res.json = (status, value) => {
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(value));

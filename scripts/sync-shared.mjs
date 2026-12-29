@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const COPIES = {
   "html.mjs": ["launch-review/scripts/lib", "seo-readiness/scripts/lib"],
+  "keys.mjs": ["launch-review/scripts/lib", "check-live-site/scripts/lib"],
   "robots.mjs": ["launch-review/scripts/lib", "seo-readiness/scripts/lib"],
   "seo-page.mjs": ["launch-review/scripts/lib", "seo-readiness/scripts/lib"],
   "target.mjs": ["test-user-access/scripts/lib", "load-test-and-cost/scripts/lib"]

@@ -27,6 +27,8 @@
     { "area": "costs", "problem": "AI answers have no maximum length", "file": "server.mjs", "text": "https://api.openai.com", "rule": ["ai-no-answer-limit"], "by": "sure" },
     { "area": "costs", "problem": "No limit on sign-in attempts", "file": "server.mjs", "text": "app.post(\"/api/login\"", "rule": ["sign-in-no-limit"], "by": "sure" },
     { "area": "errors", "problem": "Internal error details shown to users", "file": "server.mjs", "text": "error.stack", "rule": ["error-details-shown"], "by": "sure" },
+    { "area": "injection", "problem": "Search text put into the page by the server", "file": "server.mjs", "text": "Results for", "rule": ["input-in-page"], "by": "sure" },
+    { "area": "injection", "problem": "Link that sends visitors to any website", "file": "server.mjs", "text": "location: req.query.next", "rule": ["open-redirect"], "by": "sure" },
     { "area": "errors", "problem": "Call to another service without a time limit", "file": "server.mjs", "text": "https://api.openai.com", "rule": ["call-without-time-limit"], "by": "sure" },
     { "area": "releases", "problem": "Build script that can delete live data", "file": "package.json", "text": "--accept-data-loss", "rule": ["release-can-delete-data"], "by": "sure" },
     { "area": "releases", "problem": "Migration that deletes a column", "file": "supabase/migrations/0002_cleanup.sql", "text": "drop column", "rule": ["destructive-migration"], "by": "sure" },

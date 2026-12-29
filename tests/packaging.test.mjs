@@ -10,7 +10,7 @@ const files = fs.readdirSync(ROOT, { recursive: true, withFileTypes: true }).fil
 const skills = fs.readdirSync(path.join(ROOT, "skills"));
 
 test("each skill follows the shared format", () => {
-  assert.deepEqual(skills.filter(s => !s.startsWith(".")).sort(), ["launch-review", "load-test-and-cost", "plan-architecture", "seo-readiness", "test-user-access"]);
+  assert.deepEqual(skills.filter(s => !s.startsWith(".")).sort(), ["check-live-site", "launch-review", "load-test-and-cost", "plan-architecture", "seo-readiness", "test-user-access"]);
   for (const skill of skills) {
     const text = read(`skills/${skill}/SKILL.md`);
     const front = /^---\n([\s\S]*?)\n---\n/.exec(text)[1];

@@ -6,6 +6,7 @@ import { loadProject } from "./lib/project.mjs";
 import { secrets } from "./lib/rules-secrets.mjs";
 import { data } from "./lib/rules-data.mjs";
 import { code } from "./lib/rules-code.mjs";
+import { attacks } from "./lib/rules-attacks.mjs";
 import { dependencies, online } from "./lib/rules-deps.mjs";
 import { web } from "./lib/rules-web.mjs";
 import { clean, lineAt } from "./lib/source.mjs";
@@ -29,6 +30,7 @@ export async function review(root, { useOnline = false, judged = null, name, fet
   secrets(project, add);
   data(project, add);
   code(project, add);
+  attacks(project, add);
   dependencies(project, add);
   web(project, add);
   for (const file of project.files.filter(f => !f.isLock && !f.minified)) {
@@ -88,9 +90,9 @@ export async function review(root, { useOnline = false, judged = null, name, fet
     ...(ai ? [{ question: "Is there a monthly spending limit at your AI provider?" }] : [])
   ];
   const notChecked = [
-    "The running app. This review reads files only. Use test-user-access and load-test-and-cost for that.",
+    "The running app. This review reads files only. Use check-live-site, test-user-access and load-test-and-cost for that.",
     "Settings at your host, database, sign-in and payment providers.",
-    "Old versions in the git history. A deleted secret can still be there.",
+    "Old versions in the git history. A deleted secret can still be there. A free tool such as gitleaks can look.",
     ...(f.online ? [] : ["Whether each package exists, and known security problems in packages. This needs an online lookup."]),
     ...(f.online?.failed ? [`${f.online.failed} online lookups failed.`] : []),
     ...(f.online?.unreadLock ? ["Known problems in your exact package versions. Only npm lock files and pinned Python versions are read."] : []),
